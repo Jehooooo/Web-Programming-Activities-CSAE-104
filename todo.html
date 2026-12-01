@@ -4,86 +4,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-        try {
-            const saved = localStorage.getItem("todo_theme");
-            if (saved === "light" || saved === "dark") {
-                document.querySelector('meta[name="color-scheme"]').content = saved;
-            }
-        } catch (e) {}
-    </script>
-    <title>Interactive To-Do App | CSAE 104</title>
+    <title>To-Do List</title>
     <link rel="stylesheet" href="todo.css">
     <script src="todo.js" defer></script>
 </head>
 
 <body>
-    <header class="top-bar">
-        <div class="shell top-bar-inner">
-            <a href="JEHO.html" class="back-link">&larr; Back to Profile</a>
-            <div class="top-actions">
-                <span class="course-tag">CSAE 104 &bull; JavaScript</span>
-                <button type="button" id="themeToggle" class="theme-btn" aria-label="Toggle color theme">
-                    <span class="label-dark">Dark</span>
-                    <span class="label-light">Light</span>
-                </button>
+    <main class="app">
+        <header class="header">
+            <a href="JEHO.html" class="back-link">&larr; Back</a>
+            <h1>To-Do List</h1>
+            <p class="remaining" id="remainingCount" role="status" aria-live="polite">0 tasks remaining</p>
+        </header>
+
+        <section class="quote" aria-label="Daily Quote">
+            <p id="quoteText" class="quote-text">Loading quote...</p>
+            <div class="quote-footer">
+                <span id="quoteAuthor" class="quote-author"></span>
+                <button type="button" id="refreshQuote" class="text-btn">New quote</button>
             </div>
+        </section>
+
+        <form id="todoForm" class="todo-form" novalidate>
+            <label for="taskInput" class="sr-only">New task</label>
+            <div class="input-row">
+                <input id="taskInput" name="task" type="text" placeholder="Add a task..." maxlength="140"
+                    autocomplete="off" aria-invalid="false" data-error="formError">
+                <button type="submit" class="add-btn">Add</button>
+            </div>
+            <p id="formError" class="error-msg" role="alert"></p>
+        </form>
+
+        <div class="controls">
+            <div id="filterGroup" class="filters" role="group" aria-label="Filter tasks">
+                <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="filter-btn" data-filter="active" aria-pressed="false">Active</button>
+                <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">Completed</button>
+            </div>
+            <button type="button" id="clearCompleted" class="text-btn hidden">Clear completed</button>
         </div>
-    </header>
 
-    <main class="shell app-layout">
-        <section class="intro-block" aria-labelledby="app-title">
-            <p class="eyebrow">Daily Task Planner</p>
-            <h1 id="app-title">Interactive To-Do App</h1>
-            <p class="subtitle">Organize coursework, track progress, and keep tasks saved right in your browser.</p>
-
-            <aside class="quote-box" aria-label="Daily Quote">
-                <div class="quote-top">
-                    <span class="quote-label">Daily Inspiration</span>
-                    <button type="button" id="refreshQuote" class="quote-refresh">New Quote</button>
-                </div>
-                <blockquote id="quoteText" class="quote-text">Loading daily quote...</blockquote>
-                <p id="quoteAuthor" class="quote-author"></p>
-            </aside>
-        </section>
-
-        <section class="workspace" aria-label="Task Manager">
-            <form id="todoForm" class="todo-form" novalidate>
-                <label for="taskInput" class="visually-hidden">Add a new task</label>
-                <div class="input-row">
-                    <input id="taskInput" name="task" type="text" placeholder="What needs to be done?"
-                        maxlength="140" autocomplete="off" aria-invalid="false" data-error="formError">
-                    <button type="submit" class="add-btn">Add Task</button>
-                </div>
-                <p id="formError" class="form-error" role="alert"></p>
-            </form>
-
-            <div class="toolbar">
-                <p id="remainingCount" class="remaining-count" role="status" aria-live="polite">0 tasks remaining</p>
-
-                <div id="filterGroup" class="filter-group" role="group" aria-label="Filter tasks">
-                    <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
-                    <button type="button" class="filter-btn" data-filter="active" aria-pressed="false">Active</button>
-                    <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">Completed</button>
-                </div>
-            </div>
-
-            <ul id="todoList" class="todo-list" aria-label="Task list"></ul>
-            <p id="emptyState" class="empty-state">No tasks yet. Add your first task above.</p>
-
-            <div class="workspace-footer">
-                <span id="summaryStats" class="summary-stats">0 total &bull; 0 completed</span>
-                <button type="button" id="clearCompleted" class="clear-btn hidden">Clear Completed</button>
-            </div>
-        </section>
+        <ul id="todoList" class="todo-list" aria-label="Tasks"></ul>
+        <p id="emptyState" class="empty">No tasks yet.</p>
     </main>
-
-    <footer class="site-footer">
-        <div class="shell footer-inner">
-            <p>&copy; 2026 Jehosue Biscarra &bull; Plain HTML, CSS &amp; JavaScript</p>
-        </div>
-    </footer>
 </body>
 
 </html>

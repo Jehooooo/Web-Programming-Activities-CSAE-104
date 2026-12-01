@@ -13,14 +13,11 @@ const formError = document.getElementById("formError");
 const todoList = document.getElementById("todoList");
 const emptyState = document.getElementById("emptyState");
 const remainingCount = document.getElementById("remainingCount");
-const summaryStats = document.getElementById("summaryStats");
 const filterGroup = document.getElementById("filterGroup");
 const clearCompletedBtn = document.getElementById("clearCompleted");
 const quoteText = document.getElementById("quoteText");
 const quoteAuthor = document.getElementById("quoteAuthor");
 const refreshQuoteBtn = document.getElementById("refreshQuote");
-const themeToggle = document.getElementById("themeToggle");
-const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
 
 let tasks = loadTasks();
 let activeFilter = "all";
@@ -75,7 +72,7 @@ function getFilteredTasks() {
 
 function createTaskElement(task) {
     const li = document.createElement("li");
-    li.className = task.completed ? "todo-item is-completed" : "todo-item";
+    li.className = task.completed ? "todo-item completed" : "todo-item";
     li.dataset.id = task.id;
 
     const checkbox = document.createElement("input");
@@ -108,22 +105,20 @@ function render() {
 
     todoList.replaceChildren(...visibleTasks.map((task) => createTaskElement(task)));
 
-    if (remaining === 0 && tasks.length > 0) {
-        remainingCount.textContent = "0 tasks remaining — all caught up!";
-    } else {
-        remainingCount.textContent = `${remaining} ${remaining === 1 ? "task" : "tasks"} remaining`;
-    }
+    remainingCount.textContent =
+        remaining === 0 && tasks.length > 0
+            ? "0 tasks remaining — all done"
+            : `${remaining} ${remaining === 1 ? "task" : "tasks"} remaining`;
 
-    summaryStats.textContent = `${tasks.length} total • ${completed} completed`;
     clearCompletedBtn.classList.toggle("hidden", completed === 0);
 
     if (visibleTasks.length === 0) {
         if (tasks.length === 0) {
-            emptyState.textContent = "No tasks yet. Add your first task above.";
+            emptyState.textContent = "No tasks yet.";
         } else if (activeFilter === "active") {
-            emptyState.textContent = "No active tasks remaining.";
+            emptyState.textContent = "No active tasks.";
         } else {
-            emptyState.textContent = "No completed tasks yet.";
+            emptyState.textContent = "No completed tasks.";
         }
         emptyState.classList.remove("hidden");
     } else {
@@ -132,7 +127,7 @@ function render() {
 
     filterGroup.querySelectorAll(".filter-btn").forEach((btn) => {
         const isCurrent = btn.dataset.filter === activeFilter;
-        btn.classList.toggle("is-active", isCurrent);
+        btn.classList.toggle("active", isCurrent);
         btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
     });
 }
@@ -140,33 +135,33 @@ function render() {
 function addTask(rawText) {
     const trimmed = rawText.trim();
     if (!trimmed) {
-        setValidationError("Please enter a task before adding.");
+        setValidationError("Please enter a task.");
         taskInput.focus();
-        return false;
+        return;
     }
 
     const normalized = trimmed.toLowerCase();
-    const duplicate = tasks.some((task) => task.text.trim().toLowerCase() === normalized);
-    if (duplicate) {
-        setValidationError("That task is already on your list.");
+    const isDuplicate = tasks.some((task) => task.text.trim().toLowerCase() === normalized);
+    if (isDuplicate) {
+        setValidationError("That task already exists.");
         taskInput.focus();
         taskInput.select();
-        return false;
+        return;
     }
 
-    const newTask = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        text: trimmed,
-        completed: false,
-    };
-
-    tasks = [newTask, ...tasks];
+    tasks = [
+        {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            text: trimmed,
+            completed: false,
+        },
+        ...tasks,
+    ];
     saveTasks(tasks);
     setValidationError("");
     taskInput.value = "";
     render();
     taskInput.focus();
-    return true;
 }
 
 function toggleTask(id) {
@@ -227,21 +222,21 @@ clearCompletedBtn.addEventListener("click", () => {
 
 async function loadDailyQuote() {
     refreshQuoteBtn.disabled = true;
-    quoteText.textContent = "Loading daily quote...";
+    quoteText.textContent = "Loading quote...";
     quoteAuthor.textContent = "";
 
     try {
         const response = await fetch(QUOTE_API_URL);
         if (!response.ok) {
-            throw new Error(`Request failed with status ${response.status}`);
+            throw new Error(`HTTP ${response.status}`);
         }
         const data = await response.json();
-        quoteText.textContent = `“${data.quote}”`;
+        quoteText.textContent = `"${data.quote}"`;
         quoteAuthor.textContent = `— ${data.author}`;
     } catch (error) {
         const fallback = FALLBACK_QUOTES[Math.floor(Math.random() * FALLBACK_QUOTES.length)];
-        quoteText.textContent = `“${fallback.quote}”`;
-        quoteAuthor.textContent = `— ${fallback.author} (Offline fallback)`;
+        quoteText.textContent = `"${fallback.quote}"`;
+        quoteAuthor.textContent = `— ${fallback.author}`;
     } finally {
         refreshQuoteBtn.disabled = false;
     }
@@ -250,22 +245,6 @@ async function loadDailyQuote() {
 refreshQuoteBtn.addEventListener("click", () => {
     loadDailyQuote();
 });
-
-if (themeToggle && colorSchemeMeta) {
-    const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
-
-    themeToggle.addEventListener("click", () => {
-        const current = colorSchemeMeta.content === "dark" ||
-            (colorSchemeMeta.content === "light dark" && darkMedia.matches)
-            ? "dark"
-            : "light";
-        const next = current === "dark" ? "light" : "dark";
-        colorSchemeMeta.content = next;
-        try {
-            localStorage.setItem("todo_theme", next);
-        } catch (error) {}
-    });
-}
 
 render();
 loadDailyQuote();
